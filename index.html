@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>387 News Automation | Smart Content Hub</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: radial-gradient(circle at 0% 0%, #0A0F1A 0%, #05080F 100%);
+            font-family: 'Inter', sans-serif;
+            color: #F1F5F9;
+            line-height: 1.5;
+            min-height: 100vh;
+            padding: 24px;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(255,255,255,0.03);
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(59, 130, 246, 0.5);
+            border-radius: 10px;
+        }
+
+        /* Main Layout */
+        .app-container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header-section {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            margin-bottom: 32px;
+            gap: 20px;
+        }
+        .brand h1 {
+            font-size: 1.85rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, #FFFFFF, #60A5FA);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            letter-spacing: -0.02em;
+        }
+        .brand p {
+            font-size: 0.85rem;
+            color: #94A3B8;
+            margin-top: 4px;
+        }
+        .live-badge {
+            background: rgba(15, 23, 42, 0.7);
+            backdrop-filter: blur(12px);
+            border: 1px solid rgba(59,130,246,0.3);
+            border-radius: 100px;
+            padding: 8px 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .live-badge i {
+            color: #3B82F6;
+        }
+
+        /* Bento Grid - 12 column system */
+        .bento-grid {
+            display: grid;
+            grid-template-columns: repeat(12, 1fr);
+            gap: 24px;
+            margin-bottom: 24px;
+        }
+
+        /* Glass Card */
+        .glass-card {
+            background: rgba(15, 23, 42, 0.55);
+            backdrop-filter: blur(14px);
+            border-radius: 28px;
+            border: 1px solid rgba(59, 130, 246, 0.2);
+            transition: all 0.3s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+            overflow: hidden;
+        }
+        .glass-card:hover {
+            transform: translateY(-2px);
+            border-color: rgba(59, 130, 246, 0.5);
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.5);
+        }
+        .card-header {
+            padding: 20px 24px 12px 24px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+        .card-header h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .card-header i {
+            color: #3B82F6;
+            font-size: 1.2rem;
+        }
+        .card-content {
+            padding: 20px 24px 24px;
+        }
+
+        /* KPI Numbers */
+        .kpi-value {
+            font-size: 2.4rem;
+            font-weight: 800;
+            background: linear-gradient(145deg, #FFFFFF, #93C5FD);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            line-height: 1.2;
+        }
+        .kpi-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: #94A3B8;
+            margin-top: 8px;
+        }
+
+        /* Article Queue */
+        .article-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .article-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 14px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.2s;
+        }
+        .article-row:hover {
+            background: rgba(59,130,246,0.05);
+            padding-left: 8px;
+            border-radius: 16px;
+        }
+        .article-info {
+            flex: 1;
+        }
+        .article-title {
+            font-weight: 600;
+            font-size: 0.9rem;
+            margin-bottom: 4px;
+        }
+        .article-meta {
+            font-size: 0.7rem;
+            color: #94A3B8;
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+        .action-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        .btn-icon {
+            background: rgba(255,255,255,0.05);
+            border: none;
+            border-radius: 40px;
+            padding: 6px 14px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #CBD5E1;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-icon:hover {
+            background: #1E293B;
+            color: white;
+            transform: scale(0.96);
+        }
+        .btn-primary-sm {
+            background: linear-gradient(105deg, #2563EB, #1E40AF);
+            border: none;
+            border-radius: 40px;
+            padding: 6px 14px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: white;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-primary-sm:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(37,99,235,0.4);
+        }
+
+        /* Source Chips */
+        .source-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        .source-chip {
+            background: rgba(59,130,246,0.12);
+            border-radius: 100px;
+            padding: 8px 16px;
+            font-size: 0.8rem;
+            font-weight: 500;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid rgba(59,130,246,0.2);
+        }
+        .dot-active {
+            width: 8px;
+            height: 8px;
+            background: #22C55E;
+            border-radius: 50%;
+            box-shadow: 0 0 6px #22C55E;
+            display: inline-block;
+        }
+
+        /* Logs */
+        .log-entry {
+            padding: 10px 0;
+            font-size: 0.8rem;
+            border-bottom: 1px solid rgba(255,255,255,0.03);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Modal */
+        .modal-glass {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.75);
+            backdrop-filter: blur(12px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            visibility: hidden;
+            opacity: 0;
+            transition: 0.2s;
+        }
+        .modal-glass.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .modal-card {
+            background: rgba(10, 20, 35, 0.96);
+            backdrop-filter: blur(20px);
+            border-radius: 32px;
+            max-width: 600px;
+            width: 90%;
+            border: 1px solid rgba(59,130,246,0.5);
+            padding: 28px;
+        }
+        canvas { max-height: 180px; width: 100%; }
+
+        @media (max-width: 1000px) {
+            .bento-grid { grid-template-columns: repeat(6, 1fr); gap: 16px; }
+            body { padding: 16px; }
+        }
+        @media (max-width: 700px) {
+            .bento-grid { grid-template-columns: 1fr; }
+        }
+        .flex-between {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 40px 20px;
+            color: #64748B;
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- Header -->
+    <div class="header-section">
+        <div class="brand">
+            <h1><i class="fas fa-newspaper" style="color:#3B82F6; margin-right: 8px;"></i> 387 NEWS AUTOMATION</h1>
+            <p>Smart scraping · 12-site network · AI-powered moderation</p>
+        </div>
+        <div class="live-badge">
+            <i class="fas fa-sync-alt fa-fw"></i>
+            <span id="liveClock">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Bento Grid Dashboard -->
+    <div class="bento-grid">
+        <!-- KPI: Pending -->
+        <div class="glass-card" style="grid-column: span 3;">
+            <div class="card-content">
+                <div class="flex-between">
+                    <i class="fas fa-hourglass-half fa-2x" style="color:#F59E0B;"></i>
+                    <span class="kpi-value" id="pendingKPI">0</span>
+                </div>
+                <div class="kpi-label">PENDING REVIEW</div>
+                <div style="font-size:0.7rem; margin-top: 8px;">awaiting editorial approval</div>
+            </div>
+        </div>
+        <!-- KPI: Processed Week -->
+        <div class="glass-card" style="grid-column: span 3;">
+            <div class="card-content">
+                <div class="flex-between">
+                    <i class="fas fa-check-double fa-2x" style="color:#22C55E;"></i>
+                    <span class="kpi-value" id="processedKPI">158</span>
+                </div>
+                <div class="kpi-label">PROCESSED (7D)</div>
+                <div style="font-size:0.7rem;">↑ +23% vs last week</div>
+            </div>
+        </div>
+        <!-- KPI: Active Sources -->
+        <div class="glass-card" style="grid-column: span 3;">
+            <div class="card-content">
+                <div class="flex-between">
+                    <i class="fas fa-rss fa-2x" style="color:#8B5CF6;"></i>
+                    <span class="kpi-value" id="sourcesKPI">12</span>
+                </div>
+                <div class="kpi-label">ACTIVE SOURCES</div>
+                <div style="font-size:0.7rem;">press rooms · RSS · PDF</div>
+            </div>
+        </div>
+        <!-- KPI: System Health -->
+        <div class="glass-card" style="grid-column: span 3;">
+            <div class="card-content">
+                <div class="flex-between">
+                    <i class="fas fa-microchip fa-2x" style="color:#3B82F6;"></i>
+                    <span class="kpi-value">99.4%</span>
+                </div>
+                <div class="kpi-label">HEALTH SCORE</div>
+                <div style="font-size:0.7rem;">last scrape: 47min ago</div>
+            </div>
+        </div>
+
+        <!-- MAIN QUEUE: Article Review (span 7) -->
+        <div class="glass-card" style="grid-column: span 7;">
+            <div class="card-header">
+                <h3><i class="fas fa-inbox"></i> Review Queue · Drafts ready</h3>
+                <button class="btn-icon" id="refreshQueueBtn"><i class="fas fa-rotate-right"></i> Refresh</button>
+            </div>
+            <div class="card-content" style="max-height: 420px; overflow-y: auto;">
+                <div id="articlesContainer"></div>
+                <div id="emptyQueuePlaceholder" class="empty-state" style="display: none;">
+                    <i class="fas fa-check-circle fa-2x" style="color:#22C55E; margin-bottom: 12px; display: block;"></i>
+                    All caught up! No pending articles.
+                </div>
+            </div>
+        </div>
+
+        <!-- Source Management + Chart (span 5) -->
+        <div class="glass-card" style="grid-column: span 5;">
+            <div class="card-header">
+                <h3><i class="fas fa-plug"></i> Monitored Sources</h3>
+                <button class="btn-icon" id="triggerScrapeBtn"><i class="fas fa-bolt"></i> Scrape Now</button>
+            </div>
+            <div class="card-content">
+                <div id="sourcesList" class="source-grid"></div>
+                <div style="margin-top: 16px;">
+                    <div class="flex-between" style="margin-bottom: 12px;">
+                        <span><i class="fas fa-chart-line"></i> 7-Day Activity</span>
+                        <span style="font-size:0.7rem; color:#94A3B8;">auto-updated</span>
+                    </div>
+                    <canvas id="trendCanvas" height="150" style="height:150px;"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- WordPress Status (span 4) -->
+        <div class="glass-card" style="grid-column: span 4;">
+            <div class="card-header">
+                <h3><i class="fab fa-wordpress"></i> WordPress Sync</h3>
+            </div>
+            <div class="card-content">
+                <div class="flex-between"><span>API Connection</span> <span style="color:#22C55E;"><i class="fas fa-circle" style="font-size:0.6rem;"></i> Active</span></div>
+                <div class="flex-between" style="margin: 16px 0;"><span>Drafts Created</span> <strong id="totalDraftsCount">187</strong></div>
+                <div class="flex-between"><span>Last Push</span> <span id="lastPushTime">2025-03-27 10:23 AM</span></div>
+                <button class="btn-primary-sm" style="width:100%; margin-top: 20px;" id="forceSyncBtn"><i class="fas fa-cloud-upload-alt"></i> Sync to WordPress</button>
+            </div>
+        </div>
+
+        <!-- Automation Logs (span 4) -->
+        <div class="glass-card" style="grid-column: span 4;">
+            <div class="card-header">
+                <h3><i class="fas fa-history"></i> Live Events</h3>
+            </div>
+            <div class="card-content" style="max-height: 210px; overflow-y: auto;" id="logsPanel">
+                <div class="log-entry"><i class="fas fa-check-circle" style="color:#22C55E;"></i> System initialized · scheduler active every 3h</div>
+                <div class="log-entry"><i class="fas fa-robot"></i> Dallas City News: 4 new articles extracted</div>
+                <div class="log-entry"><i class="fas fa-newspaper"></i> Austin Texas: 2 press releases detected</div>
+            </div>
+        </div>
+
+        <!-- AI Insights (span 4) -->
+        <div class="glass-card" style="grid-column: span 4;">
+            <div class="card-header">
+                <h3><i class="fas fa-brain"></i> AI Assistant</h3>
+            </div>
+            <div class="card-content">
+                <p style="font-size:0.85rem;">✨ 3 fresh topics detected in last cycle.<br>📌 Trending: "Smart City Initiatives" +45%<br>⚡ Auto-tag ready: local-politics, infrastructure</p>
+                <div style="margin-top: 16px; display: flex; gap: 8px;">
+                    <span class="source-chip"><i class="fas fa-chart-simple"></i> Dedup active</span>
+                    <span class="source-chip"><i class="fas fa-image"></i> Media extractor</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal for article preview -->
+<div id="previewModal" class="modal-glass">
+    <div class="modal-card">
+        <div class="flex-between" style="margin-bottom: 20px;">
+            <h3><i class="fas fa-file-alt"></i> <span id="modalTitle">Article Preview</span></h3>
+            <button id="closeModalBtn" style="background:none; border:none; color:white; font-size:28px; cursor:pointer;">&times;</button>
+        </div>
+        <div id="modalBody" style="max-height: 400px; overflow-y: auto;"></div>
+        <div class="flex-between" style="margin-top: 24px; gap: 12px;">
+            <button class="btn-icon" id="modalRejectBtn" style="background:rgba(239,68,68,0.2);"><i class="fas fa-times"></i> Reject</button>
+            <button class="btn-primary-sm" id="modalApproveBtn"><i class="fas fa-check-circle"></i> Approve & Publish Draft</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    // ---------- MOCK DATA (simulates automated scraper & WordPress integration) ----------
+    let pendingArticles = [
+        { id: 101, title: "Dallas unveils $45M smart mobility corridor", source: "Dallas City News", date: "2025-03-26", content: "The new corridor will feature AI traffic management, dedicated EV lanes, and real-time passenger info systems. Construction starts Q3 2025.", sourceUrl: "https://dallascitynews.net/press/smart-corridor", image: null },
+        { id: 102, title: "Austin's green energy fund reaches $30M milestone", source: "Austin Texas News", date: "2025-03-25", content: "Mayor announces expansion of renewable grants for local businesses, aiming for carbon neutrality by 2035.", sourceUrl: "https://austintexas.gov/green-fund", image: null },
+        { id: 103, title: "San Antonio Riverwalk Innovation District", source: "San Antonio News", date: "2025-03-26", content: "New tech hub along the riverwalk to host 50+ startups with tax incentives and co-working spaces.", sourceUrl: "https://sa.gov/innovation-district", image: null },
+        { id: 104, title: "Fort Worth launches affordable housing bond", source: "Fort Worth Updates", date: "2025-03-24", content: "City council approves $120M bond to build 3,500 affordable units over next 3 years.", sourceUrl: "https://fortworth.gov/housing-bond", image: null }
+    ];
+
+    let processedCountWeek = 158;
+    let totalDraftsSent = 187;
+    let activeSources = [
+        { name: "Dallas City News", type: "HTML", active: true },
+        { name: "Austin Texas News", type: "RSS", active: true },
+        { name: "San Antonio News", type: "HTML", active: true },
+        { name: "Fort Worth Updates", type: "PDF", active: true },
+        { name: "Houston Press Room", type: "HTML", active: true },
+        { name: "El Paso Cityline", type: "RSS", active: true }
+    ];
+
+    let chartInstance = null;
+    let currentPreviewArticle = null;
+
+    // Helper: Update entire UI
+    function refreshUI() {
+        document.getElementById('pendingKPI').innerText = pendingArticles.length;
+        document.getElementById('processedKPI').innerText = processedCountWeek;
+        document.getElementById('sourcesKPI').innerText = activeSources.length;
+        document.getElementById('totalDraftsCount').innerText = totalDraftsSent;
+        renderArticleQueue();
+        renderSourcesList();
+        updateClock();
+    }
+
+    function renderArticleQueue() {
+        const container = document.getElementById('articlesContainer');
+        const emptyDiv = document.getElementById('emptyQueuePlaceholder');
+        if (!container) return;
+        
+        if (pendingArticles.length === 0) {
+            container.innerHTML = '';
+            emptyDiv.style.display = 'block';
+            return;
+        }
+        emptyDiv.style.display = 'none';
+        
+        container.innerHTML = pendingArticles.map(article => `
+            <div class="article-row" data-id="${article.id}">
+                <div class="article-info">
+                    <div class="article-title">${escapeHtml(article.title)}</div>
+                    <div class="article-meta">
+                        <span><i class="fas fa-globe"></i> ${article.source}</span>
+                        <span><i class="far fa-calendar-alt"></i> ${article.date}</span>
+                    </div>
+                </div>
+                <div class="action-buttons">
+                    <button class="btn-icon preview-btn" data-id="${article.id}"><i class="fas fa-eye"></i> Preview</button>
+                    <button class="btn-primary-sm approve-btn" data-id="${article.id}"><i class="fas fa-check"></i> Approve</button>
+                </div>
+            </div>
+        `).join('');
+        
+        // Attach events
+        document.querySelectorAll('.preview-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.getAttribute('data-id'));
+                const article = pendingArticles.find(a => a.id === id);
+                if (article) openPreviewModal(article);
+            });
+        });
+        document.querySelectorAll('.approve-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const id = parseInt(btn.getAttribute('data-id'));
+                approveArticleById(id);
+            });
+        });
+    }
+
+    function approveArticleById(id) {
+        const index = pendingArticles.findIndex(a => a.id === id);
+        if (index !== -1) {
+            const approved = pendingArticles[index];
+            pendingArticles.splice(index, 1);
+            totalDraftsSent++;
+            processedCountWeek++;
+            refreshUI();
+            addLogEntry(`✅ Approved: "${approved.title}" → WordPress draft created.`);
+            // micro-interaction: simulate REST API success
+        }
+    }
+
+    function openPreviewModal(article) {
+        currentPreviewArticle = article;
+        document.getElementById('modalTitle').innerText = article.title;
+        document.getElementById('modalBody').innerHTML = `
+            <div style="background: rgba(0,0,0,0.3); border-radius: 20px; padding: 16px;">
+                <p><strong>Source:</strong> ${article.source}</p>
+                <p><strong>Date:</strong> ${article.date}</p>
+                <p><strong>Content Preview:</strong><br>${escapeHtml(article.content)}</p>
+                <p><small>🔗 <a href="${article.sourceUrl}" target="_blank" style="color:#60A5FA;">Original press release</a></small></p>
+            </div>
+        `;
+        document.getElementById('previewModal').classList.add('active');
+    }
+
+    function closeModal() {
+        document.getElementById('previewModal').classList.remove('active');
+        currentPreviewArticle = null;
+    }
+
+    function approveCurrentModal() {
+        if (currentPreviewArticle) {
+            approveArticleById(currentPreviewArticle.id);
+            closeModal();
+        }
+    }
+
+    function rejectCurrentModal() {
+        if (currentPreviewArticle) {
+            const id = currentPreviewArticle.id;
+            const idx = pendingArticles.findIndex(a => a.id === id);
+            if (idx !== -1) {
+                pendingArticles.splice(idx, 1);
+                addLogEntry(`❌ Rejected article: "${currentPreviewArticle.title}" removed from queue.`);
+                refreshUI();
+            }
+            closeModal();
+        }
+    }
+
+    function renderSourcesList() {
+        const container = document.getElementById('sourcesList');
+        if (!container) return;
+        container.innerHTML = activeSources.map(src => `
+            <div class="source-chip">
+                <span class="dot-active"></span> ${src.name} <span style="opacity:0.6; font-size:0.7rem;">(${src.type})</span>
+            </div>
+        `).join('');
+    }
+
+    // Simulate automated scrape (cron job)
+    function simulateScrape() {
+        const newArticles = [
+            { id: Date.now() + 1, title: "Austin launches digital inclusion initiative", source: "Austin Texas News", date: new Date().toISOString().slice(0,10), content: "$5M fund to expand broadband access in underserved communities.", sourceUrl: "https://austintexas.gov/digital-inclusion", image: null },
+            { id: Date.now() + 2, title: "San Antonio breaks ground on cultural arts center", source: "San Antonio News", date: new Date().toISOString().slice(0,10), content: "New center to celebrate Hispanic heritage and local artists.", sourceUrl: "https://sa.gov/arts-center", image: null }
+        ];
+        let added = 0;
+        for (let art of newArticles) {
+            if (!pendingArticles.some(p => p.title === art.title)) {
+                pendingArticles.unshift(art);
+                added++;
+            }
+        }
+        if (added > 0) {
+            addLogEntry(`🤖 Auto-scraper: ${added} new articles extracted from press rooms.`);
+            refreshUI();
+            updateChartWithRandom();
+        } else {
+            addLogEntry(`🔄 Scraper executed: no duplicates found.`);
+        }
+    }
+
+    function forceWordPressSync() {
+        if (pendingArticles.length > 0) {
+            const count = pendingArticles.length;
+            totalDraftsSent += count;
+            processedCountWeek += count;
+            addLogEntry(`🚀 Manual sync: ${count} pending drafts pushed to WordPress REST API.`);
+            pendingArticles = [];
+            refreshUI();
+            document.getElementById('lastPushTime').innerText = new Date().toLocaleString();
+        } else {
+            addLogEntry(`ℹ️ WordPress sync: no pending drafts to publish.`);
+        }
+    }
+
+    function addLogEntry(message) {
+        const logsPanel = document.getElementById('logsPanel');
+        const newLog = document.createElement('div');
+        newLog.className = 'log-entry';
+        newLog.innerHTML = `<i class="fas fa-info-circle" style="color:#3B82F6;"></i> ${message}`;
+        logsPanel.prepend(newLog);
+        if (logsPanel.children.length > 12) logsPanel.removeChild(logsPanel.lastChild);
+    }
+
+    function updateClock() {
+        const now = new Date();
+        document.getElementById('liveClock').innerHTML = `<i class="far fa-clock"></i> ${now.toLocaleString()}`;
+    }
+
+    // Chart setup with realistic data
+    function initChart() {
+        const ctx = document.getElementById('trendCanvas').getContext('2d');
+        chartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+                datasets: [{
+                    label: 'Articles Created',
+                    data: [22, 28, 35, 42, 38, 47, 51],
+                    borderColor: '#3B82F6',
+                    backgroundColor: 'rgba(59,130,246,0.08)',
+                    tension: 0.4,
+                    fill: true,
+                    pointBackgroundColor: '#60A5FA',
+                    pointBorderColor: '#0F172A',
+                    pointRadius: 4,
+                    pointHoverRadius: 7
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: true,
+                plugins: { legend: { labels: { color: '#CBD5E1', font: { size: 10 } } } },
+                scales: { y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94A3B8' } }, x: { ticks: { color: '#94A3B8' } } }
+            }
+        });
+    }
+
+    function updateChartWithRandom() {
+        if (chartInstance) {
+            let newData = [...chartInstance.data.datasets[0].data];
+            newData.push(Math.floor(Math.random() * 25) + 30);
+            if (newData.length > 7) newData.shift();
+            chartInstance.data.datasets[0].data = newData;
+            chartInstance.update();
+        }
+    }
+
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+
+    // Event listeners
+    document.getElementById('refreshQueueBtn')?.addEventListener('click', () => { refreshUI(); addLogEntry("Queue refreshed manually."); });
+    document.getElementById('triggerScrapeBtn')?.addEventListener('click', simulateScrape);
+    document.getElementById('forceSyncBtn')?.addEventListener('click', forceWordPressSync);
+    document.getElementById('closeModalBtn')?.addEventListener('click', closeModal);
+    document.getElementById('modalRejectBtn')?.addEventListener('click', rejectCurrentModal);
+    document.getElementById('modalApproveBtn')?.addEventListener('click', approveCurrentModal);
+    window.addEventListener('click', (e) => { if (e.target === document.getElementById('previewModal')) closeModal(); });
+
+    // Auto simulation: every 60 seconds a fake health update, but no auto-scrape overload (manual trigger available)
+    setInterval(() => {
+        updateClock();
+        // simulate heartbeat only
+    }, 1000);
+    
+    // Initialize
+    initChart();
+    refreshUI();
+    addLogEntry("✨ System online · Automation cycle active (every 3h) · Bento dashboard ready.");
+</script>
+</body>
+</html>
